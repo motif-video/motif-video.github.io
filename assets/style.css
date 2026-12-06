@@ -708,6 +708,10 @@ h3.sub-title {
 
 .rowlbl.res { color: var(--accent); margin-top: 14px; }
 .toprow { display: flex; gap: 10px; flex-wrap: wrap; }
+#cap-scaling .toprow > .cell {
+  width: min(370px, 100%) !important;
+  flex: 0 1 auto !important;
+}
 .res { display: grid; gap: 10px; max-width: 1900px; }
 
 /* Symmetric 3-over-2 grid for 5-result comparison blocks (MoTIF + 4 baselines) */
