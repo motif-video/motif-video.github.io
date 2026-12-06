@@ -400,7 +400,7 @@
   (function () {
     var lb = document.createElement('div');
     lb.id = 'lb';
-    lb.innerHTML = "<button class='x' aria-label='Close' title='Close (Esc)'>&times;</button><div class='lbh'></div><div class='lbb'></div><div class='lbh' style='color:#93a1a8'>Click outside or press Esc to close (native resolution)</div>";
+    lb.innerHTML = "<button class='x' aria-label='Close' title='Close (Esc)'>&times;</button><div class='lbh'></div><div class='lbb'></div><div class='lbh' style='color:#93a1a8'>Click outside or press Esc to close</div>";
     document.body.appendChild(lb);
     var hd = lb.querySelector('.lbh'), bd = lb.querySelector('.lbb'), cv = null, src = null;
 
@@ -438,7 +438,7 @@
         im.src = el.src;
         bd.appendChild(im);
         im.onload = function () {
-          hd.innerHTML = '<b>' + lab + '</b> (' + im.naturalWidth + '&times;' + im.naturalHeight + ')';
+          hd.innerHTML = '<b>' + lab + '</b>';
         };
       } else {
         var u = el.closest('.scrubunit');
@@ -461,7 +461,7 @@
           if (window.bxAdd) window.bxAdd(cv, bb);
         }
         v.addEventListener('loadedmetadata', function () {
-          hd.innerHTML = '<b>' + lab + '</b> (' + v.videoWidth + '&times;' + v.videoHeight + ')';
+          hd.innerHTML = '<b>' + lab + '</b>';
           try { v.currentTime = el.currentTime; } catch (_) {}
           v.play().catch(function () {});
         }, { once: true });

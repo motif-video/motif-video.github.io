@@ -118,9 +118,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 .nav-links a:hover { color: var(--ink); }
 
-@media (max-width: 680px) {
-  .nav-links { gap: 14px; font-size: 13.5px; }
-  .nav-links a.hide-sm { display: none; }
+@media (max-width: 760px) {
+  .site-nav {
+    height: auto;
+    padding: 10px 16px;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    column-gap: 16px;
+  }
+  .nav-links {
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 13px;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -499,8 +509,22 @@ h3.sub-title {
 }
 
 @media (max-width: 680px) {
-  .carousel-group { gap: 6px; }
-  .carousel-arrow { width: 30px; height: 30px; font-size: 17px; }
+  .carousel-group {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 14px;
+  }
+  .carousel-stage {
+    order: 1;
+    flex: 0 0 100%;
+    width: 100%;
+  }
+  .carousel-arrow {
+    order: 2;
+    width: 36px;
+    height: 36px;
+    font-size: 19px;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -635,8 +659,35 @@ h3.sub-title {
 
 @media (max-width: 720px) {
   .stage { flex-direction: column; }
-  .side { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)) !important; width: 100%; }
+  .stage .main { width: 100%; overflow-x: visible; }
+  .side { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)) !important; width: 100%; }
   .side .cell { width: auto !important; }
+  .toprow {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .toprow > .cell {
+    width: auto !important;
+    flex: none !important;
+    max-width: none !important;
+  }
+  .toprow > .cell:only-child {
+    grid-column: 1 / -1;
+  }
+  .res {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 540px) {
+  .res {
+    grid-template-columns: 1fr !important;
+  }
+  .toprow {
+    grid-template-columns: 1fr;
+  }
+  .cell.key { width: auto; }
 }
 
 .stage .main { flex: 1 1 auto; min-width: 0; overflow-x: auto; }
@@ -971,25 +1022,38 @@ h3.sub-title {
 
 @media (max-width: 900px) {
   .method-pair { grid-template-columns: 1fr; }
-  .method-flow-3 { grid-template-columns: 1fr; gap: 10px; }
-  .method-flow-arrow { display: none; }
+  .method-flow-3 { grid-template-columns: 1fr; gap: 6px; }
+  .method-flow-3 .method-flow-arrow {
+    transform: rotate(90deg);
+    line-height: 1;
+    padding: 2px 0;
+  }
   .method-canon-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 600px) {
-  .method-flow-2 { grid-template-columns: 1fr; gap: 10px; }
+  .method-flow-2 { grid-template-columns: 1fr; gap: 6px; }
+  .method-flow-2 .method-flow-arrow {
+    transform: rotate(90deg);
+    line-height: 1;
+    padding: 2px 0;
+  }
 }
 
 /* --------------------------------------------------------------------------
    Quantitative Booktabs Tables & Spatial Misalignment Plots
    -------------------------------------------------------------------------- */
 .table-wrap {
-  overflow-x: auto;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   padding: 20px 22px 18px;
   box-shadow: var(--shadow-card);
+}
+
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 table.booktabs {
@@ -1125,6 +1189,58 @@ table.booktabs.scaling .delta {
 }
 .table-caption strong { color: var(--ink); }
 .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; border: 1px solid rgba(0,0,0,0.12); }
+
+.table-scroll-hint {
+  display: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+@media (max-width: 960px) {
+  .table-wrap { padding: 14px 12px; }
+  .table-scroll-hint { display: block; }
+  table.booktabs.sticky-first thead tr.sub-row th:first-child,
+  table.booktabs.sticky-first tbody td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--surface);
+    box-shadow: 2px 0 6px -2px rgba(25, 36, 40, 0.12);
+  }
+  table.booktabs.sticky-first tbody tr.row-sep td:first-child { background: var(--tbl-sep); }
+  table.booktabs.sticky-first tbody tr.row-comb td:first-child { background: var(--tbl-comb); }
+  table.booktabs.sticky-first tbody tr.ours-row td:first-child {
+    box-shadow: inset 3px 0 0 var(--accent), 2px 0 6px -2px rgba(25, 36, 40, 0.12);
+  }
+}
+
+@media (max-width: 640px) {
+  table.booktabs.scaling thead tr.sub-row th {
+    padding: 7px 4px;
+    font-size: 11px;
+  }
+  table.booktabs.scaling tbody td {
+    padding: 10px 4px;
+    font-size: 12.5px;
+  }
+  table.booktabs.scaling tbody td.method-col {
+    font-size: 11.5px;
+    padding-left: 4px;
+    padding-right: 6px;
+    white-space: normal;
+  }
+  table.booktabs.scaling .grp-sep {
+    padding-left: 6px;
+  }
+  table.booktabs.scaling .delta {
+    display: block;
+    margin: 3px auto 0;
+    width: fit-content;
+    font-size: 10px;
+  }
+}
 
 /* Spatial Misalignment Figure 4 (a, b) */
 .misalign-legend {
