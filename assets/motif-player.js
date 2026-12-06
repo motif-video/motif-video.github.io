@@ -20,6 +20,8 @@
   function detachVid(v) {
     if (v.getAttribute('data-src') && v.getAttribute('src')) {
       v.pause();
+      v._mt = null;
+      v._hk = 0;
       v.removeAttribute('src');
       v.preload = 'none';
       v.load();
@@ -431,10 +433,23 @@
       c._b = btn || (u ? u.querySelector('[data-role=bx]') : null);
       c._f = -2; c._w = 0; c._h = 0; c._on = null;
       var v = c._v;
-      if (v && v.requestVideoFrameCallback && !v._hk) {
-        v._hk = 1;
-        var cb = function (now, m) { v._mt = m.mediaTime; v.requestVideoFrameCallback(cb); };
-        v.requestVideoFrameCallback(cb);
+      if (v && v.requestVideoFrameCallback) {
+        var hook = function () {
+          if (v._hk) return;
+          v._hk = 1;
+          var cb = function (now, m) {
+            if (!v._hk) return;
+            v._mt = m.mediaTime;
+            v.requestVideoFrameCallback(cb);
+          };
+          v.requestVideoFrameCallback(cb);
+        };
+        hook();
+        if (!v._bxEvt) {
+          v._bxEvt = 1;
+          v.addEventListener('play', hook);
+          v.addEventListener('seeked', function () { v._mt = null; });
+        }
       }
     }
 
@@ -454,7 +469,8 @@
         var on = !c._b || c._b.classList.contains('on');
         var d = c._d;
         var n = d.b.length ? d.b[0].length : 1;
-        var t = (!v.paused && v._mt != null) ? v._mt : (v.seeking ? null : v.currentTime);
+        var useMt = (!v.paused && v._mt != null && Math.abs(v._mt - v.currentTime) < 0.25);
+        var t = useMt ? v._mt : (v.seeking ? null : v.currentTime);
         if (t == null) return;
         var f = Math.max(0, Math.min(n - 1, Math.floor(t * FPS + 0.05)));
         var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
