@@ -828,7 +828,7 @@ h3.sub-title {
 .s7pair .cell.gt { width: 72%; margin-bottom: 8px; }
 
 /* --------------------------------------------------------------------------
-   Method Figures & Cards
+   Method Figures, Interactive Pipelines & Cards
    -------------------------------------------------------------------------- */
 .figure-card {
   background: var(--surface);
@@ -838,6 +838,8 @@ h3.sub-title {
   box-shadow: var(--shadow-card);
   margin-bottom: 24px;
 }
+
+.figure-card:last-child { margin-bottom: 0; }
 
 .figure-card img { width: 100%; border-radius: var(--radius-sm); cursor: zoom-in; }
 .figure-card figcaption {
@@ -850,31 +852,133 @@ h3.sub-title {
 }
 .figure-card figcaption strong { color: var(--ink); }
 
-.method-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  margin-bottom: 26px;
+.method-card {
+  margin-bottom: 20px;
 }
 
-@media (max-width: 820px) { .method-grid { grid-template-columns: 1fr; } }
-
-.method-item {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  padding: 18px 20px;
+.method-card-head {
+  padding: 13px 16px 12px;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--line);
 }
 
-.method-item h3 {
+.method-card-title {
   font-family: var(--serif);
   font-size: 18px;
-  font-weight: 500;
-  margin-bottom: 7px;
+  font-weight: 600;
   color: var(--ink);
+  margin-bottom: 4px;
 }
 
-.method-item p { font-size: 14.5px; line-height: 1.58; color: var(--ink-soft); }
+.method-card-desc {
+  font-size: 13.8px;
+  line-height: 1.52;
+  color: var(--ink-soft);
+}
+
+.method-card .scrubunit {
+  padding: 14px 16px 16px;
+}
+
+.method-card .ctl {
+  max-width: none;
+}
+
+.method-flow-3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr) 22px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.method-flow-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.method-flow-arrow {
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 18px;
+  color: var(--muted);
+  user-select: none;
+}
+
+.method-canon-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.method-card .cell {
+  width: auto;
+}
+
+.method-card .cell video {
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+.method-canon-4 .cell video {
+  aspect-ratio: 1 / 1;
+}
+
+.method-img-flow {
+  padding: 14px 16px 16px;
+  flex: 1 1 auto;
+  align-content: center;
+}
+
+.method-img-flow .cell img {
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  cursor: zoom-in;
+  background: var(--surface-subtle);
+}
+
+.method-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+  margin-bottom: 20px;
+}
+
+.method-pair > .method-card {
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.method-pair > .method-card .scrubunit {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.method-fig-body {
+  padding: 16px 18px 18px;
+}
+
+.method-fig-body img {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  cursor: zoom-in;
+}
+
+@media (max-width: 900px) {
+  .method-pair { grid-template-columns: 1fr; }
+  .method-flow-3 { grid-template-columns: 1fr; gap: 10px; }
+  .method-flow-arrow { display: none; }
+  .method-canon-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+  .method-flow-2 { grid-template-columns: 1fr; gap: 10px; }
+}
 
 /* --------------------------------------------------------------------------
    Quantitative Booktabs Tables

@@ -121,6 +121,20 @@
       else s.pauseAll();
     };
 
+    s.vids.forEach(function (v) {
+      if (v === s.master) return;
+      v.addEventListener('loadeddata', function () {
+        if (s.master.readyState >= 1) {
+          var d = v.duration || 1e9;
+          var tt = Math.min(Math.max(s.master.currentTime, 0), d - 0.001);
+          if (Math.abs(v.currentTime - tt) > 0.08) {
+            try { v.currentTime = tt; } catch (e) {}
+          }
+        }
+        if (s.playing) v.play().catch(function () {});
+      });
+    });
+
     if (s.pp) s.pp.onclick = function () { s.want = !s.playing; s.go(); };
     var pv = unit.querySelector('[data-role=pv]');
     var nx = unit.querySelector('[data-role=nx]');
@@ -266,6 +280,15 @@
         setTimeout(refreshAllUnits, 25);
       });
     });
+    group.querySelectorAll('[data-switch-tab]').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        var targetBtn = bar.querySelector('button[data-tab="' + link.dataset.switchTab + '"]');
+        if (targetBtn) {
+          e.preventDefault();
+          targetBtn.click();
+        }
+      });
+    });
   });
 
   document.querySelectorAll('.carousel-group').forEach(function (group) {
@@ -403,7 +426,7 @@
       var el = e.target;
       if (lb.contains(el)) return;
       var isV = el.tagName === 'VIDEO' && el.closest('.cell');
-      var isI = el.tagName === 'IMG' && el.closest('.toprow, .side, .figure-card');
+      var isI = el.tagName === 'IMG' && el.closest('.toprow, .side, .figure-card, .method-card');
       if (!isV && !isI) return;
 
       var cell = el.closest('.cell');

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=5">
+  <link rel="stylesheet" href="assets/style.css?v=7">
 </head>
 <body>
 
@@ -248,38 +248,161 @@
     <!-- 3. METHOD -->
     <section id="method" class="section-block">
       <h2 class="sec-title">Method</h2>
-      <p class="sec-lead">
-        MoTIF represents each subject as three factorized, independently authored controls&mdash;identity, trajectory, and motion&mdash;extracted automatically from in-the-wild videos and bound to each subject through regional self-attention in a video diffusion transformer.
-      </p>
 
-      <div class="method-grid">
-        <div class="method-item">
-          <h3>Canonical Identity</h3>
-          <p>Representative frames across poses and viewpoints are synthesized into a single front-facing full-body A-pose on a gray background, removing source pose, viewpoint, and scene cues.</p>
+      <div class="tab-group">
+        <div class="tab-bar" role="tablist">
+          <button class="on" data-tab="method-rep">Developing Representations that Enable Factorization</button>
+          <button data-tab="method-model">Modeling</button>
+          <button data-tab="method-reg">Regional Attention</button>
         </div>
-        <div class="method-item">
-          <h3>2D Box Trajectory &amp; Binding</h3>
-          <p>Per-frame 2D bounding boxes encode spatial placement while storing subject index <em>C</em><sub>id</sub> and active motion segment index <em>C</em><sub>mo</sub> in the R and G channels of a compact RGB box map.</p>
+
+        <!-- Tab 1: Developing Representations that Enable Factorization -->
+        <div class="tab-panel on" data-panel="method-rep">
+          <p class="sub-note">
+            Paired training videos in which one control changes while the others remain fixed are difficult to obtain at scale. Instead, we extract all controls from in-the-wild videos and design representations that minimize entanglement across motion, trajectory, and identity.
+          </p>
+
+          <!-- Motion Extraction Card (Slide 3) -->
+          <div class="card method-card">
+            <div class="method-card-head">
+              <h4 class="method-card-title">Motion</h4>
+              <p class="method-card-desc">
+                We recover a 3D human mesh from the input video, retarget 20 joints onto a neutral body shape, and center them on the pelvis while removing camera roll and pitch. The resulting canonical skeleton captures articulation alone and can be rendered from different azimuth angles to decouple motion from camera viewpoint.
+              </p>
+            </div>
+            <div class="scrubunit" data-n="121" data-fps="24">
+              <div class="rowlbl">3D Recovery and Camera-Free Canonicalization</div>
+              <div class="method-flow-3">
+                <div class="cell">
+                  <div class="lbl">Input Video</div>
+                  <video data-role="v" muted loop playsinline preload="none" data-src="assets/method/input_video.mp4"></video>
+                </div>
+                <div class="method-flow-arrow" aria-hidden="true">&rarr;</div>
+                <div class="cell">
+                  <div class="lbl">3D Human Mesh</div>
+                  <video data-role="v" muted loop playsinline preload="none" data-src="assets/method/mesh_3d.mp4"></video>
+                </div>
+                <div class="method-flow-arrow" aria-hidden="true">&rarr;</div>
+                <div class="cell">
+                  <div class="lbl">Raw Skeleton (tied to camera &amp; scene)</div>
+                  <video data-role="v" muted loop playsinline preload="none" data-src="assets/method/raw_skeleton.mp4"></video>
+                </div>
+              </div>
+
+              <div class="rowlbl res">Canonical Skeleton (Only Motion Cues, Rendered Across Azimuth Angles)</div>
+              <div class="method-canon-4">
+                <div class="cell ours">
+                  <div class="lbl">Canonical 0&deg;</div>
+                  <video data-role="v" muted loop playsinline preload="none" data-src="assets/method/canon_0.mp4"></video>
+                </div>
+                <div class="cell ours">
+                  <div class="lbl">Canonical 30&deg;</div>
+                  <video data-role="v" muted loop playsinline preload="none" data-src="assets/method/canon_30.mp4"></video>
+                </div>
+                <div class="cell ours">
+                  <div class="lbl">Canonical 60&deg;</div>
+                  <video data-role="v" muted loop playsinline preload="none" data-src="assets/method/canon_60.mp4"></video>
+                </div>
+                <div class="cell ours">
+                  <div class="lbl">Canonical 90&deg;</div>
+                  <video data-role="v" muted loop playsinline preload="none" data-src="assets/method/canon_90.mp4"></video>
+                </div>
+              </div>
+
+              <div class="ctl">
+                <button data-role="pp" title="Play / pause">&#9208;</button>
+                <input data-role="scrub" type="range" min="0" max="120" value="0">
+                <span class="fl" data-role="fl">0 / 120</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Trajectory & Identity Pair (Slide 4) -->
+          <div class="method-pair">
+            <div class="card method-card">
+              <div class="method-card-head">
+                <h4 class="method-card-title">Trajectory</h4>
+                <p class="method-card-desc">
+                  Per-frame segmentation masks are converted into 2D bounding boxes, specifying <em>where</em> the subject moves without leaking pose or silhouette cues.
+                </p>
+              </div>
+              <div class="scrubunit" data-n="121" data-fps="24">
+                <div class="method-flow-2">
+                  <div class="cell">
+                    <div class="lbl">Input Video</div>
+                    <video data-role="v" muted loop playsinline preload="none" data-src="assets/method/input_video.mp4"></video>
+                  </div>
+                  <div class="method-flow-arrow" aria-hidden="true">&rarr;</div>
+                  <div class="cell box">
+                    <div class="lbl">Segmentation Mask + 2D Box</div>
+                    <video data-role="v" muted loop playsinline preload="none" data-src="assets/method/trajectory_mask_box.mp4"></video>
+                  </div>
+                </div>
+                <div class="ctl">
+                  <button data-role="pp" title="Play / pause">&#9208;</button>
+                  <input data-role="scrub" type="range" min="0" max="120" value="0">
+                  <span class="fl" data-role="fl">0 / 120</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card method-card">
+              <div class="method-card-head">
+                <h4 class="method-card-title">Identity</h4>
+                <p class="method-card-desc">
+                  Representative frames across poses and viewpoints are synthesized into a front-facing A-pose on a neutral background, isolating <em>who</em> the subject is.
+                </p>
+              </div>
+              <div class="method-flow-2 method-img-flow">
+                <div class="cell">
+                  <div class="lbl">4 Reference Views</div>
+                  <img src="assets/method/id_ref_views.png" alt="4 Reference Views">
+                </div>
+                <div class="method-flow-arrow" aria-hidden="true">&rarr;</div>
+                <div class="cell id">
+                  <div class="lbl">A-Pose Identity</div>
+                  <img src="assets/method/id_apose.png" alt="A-Pose Identity">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Combined Control Representations Card (Slide 5) -->
+          <div class="card method-card">
+            <div class="method-card-head">
+              <h4 class="method-card-title">Putting It Together</h4>
+              <p class="method-card-desc">
+                For training, each subject's pose sequence is partitioned along the timeline into video segments, single-frame key poses, and uncontrolled intervals, each rendered from an independent azimuth angle. In this example, the timeline combines two video segments (<em>V1</em>, <em>V2</em>), a key pose (<em>Img</em>), and an uncontrolled interval (<em>None</em>), while subject identity (<em>R</em>) and active motion segment (<em>G</em>) indices are encoded in the RGB box map alongside the identity image and caption.
+              </p>
+            </div>
+            <div class="method-fig-body">
+              <img src="assets/method/control_representations.png" alt="Combined control representations: motion timeline, pose control video, RGB box map, identity image, and caption">
+            </div>
+          </div>
         </div>
-        <div class="method-item">
-          <h3>Camera-Free 3D Motion</h3>
-          <p>3D poses are normalized to a neutral body shape, centered on the pelvis, and rendered per segment from randomly rotated azimuth offsets &Delta;, decoupling articulation from screen location and facing.</p>
+
+        <!-- Tab 2: Modeling (Slide 6) -->
+        <div class="tab-panel" data-panel="method-model">
+          <p class="sub-note">
+            We build on a pretrained latent video diffusion transformer conditioned on the caption and the identity, trajectory, and motion controls, performing joint self-attention across all tokens. Keeping the backbone frozen, we train LoRA adapters attached only to the self-attention layers, using <a href="#method" data-switch-tab="method-reg">regional attention</a> to bind each subject to its controls. The model is trained in a self-supervised setting on in-the-wild videos with a flow-matching loss computed only on target-video tokens.
+          </p>
+
+          <figure class="figure-card">
+            <img src="assets/method/modeling.png" alt="MoTIF video diffusion transformer modeling and flow-matching training">
+          </figure>
+        </div>
+
+        <!-- Tab 3: Regional Attention (Slide 7) -->
+        <div class="tab-panel" data-panel="method-reg">
+          <p class="sub-note">
+            While joint self-attention lets controls interact with the video, it is not enough on its own to bind each identity and motion to the right subject. Regional attention masks self-attention by bounding-box region: target tokens inside a subject's box attend only to its identity and active motion segment, while background tokens outside the boxes attend to neither.
+          </p>
+
+          <figure class="figure-card">
+            <img src="assets/method/regional_attention.png" alt="MoTIF regional self-attention mask from RGB box map per token">
+          </figure>
         </div>
       </div>
-
-      <figure class="figure-card">
-        <img src="assets/fig_controls.png" alt="MoTIF Control Extraction Pipeline">
-        <figcaption>
-          <strong>Control extraction (click to enlarge).</strong> For each subject, we recover 3D poses and re-express them as a camera-free, subject-centered skeleton divided into segments rendered at independent azimuth offsets &Delta;. Trajectory is represented by 2D bounding boxes from segmentation masks, and identity by a canonical A-pose image synthesized from representative frames.
-        </figcaption>
-      </figure>
-
-      <figure class="figure-card">
-        <img src="assets/fig_architecture.png" alt="MoTIF Architecture and Regional Self-Attention">
-        <figcaption>
-          <strong>Architecture and regional attention (click to enlarge).</strong> Frozen text and VAE encoders tokenize the caption, identity images, box maps, and pose videos alongside noisy target latents for a LoRA-adapted Video DiT. Regional self-attention masks target-to-identity and target-to-pose interactions using the box map's <em>(R, G)</em> indices so each subject attends strictly to its own identity and active motion segment.
-        </figcaption>
-      </figure>
     </section>
 
     <!-- 4. QUANTITATIVE RESULTS -->
@@ -558,6 +681,6 @@
 
   </main>
 
-  <script src="assets/motif-player.js?v=3"></script>
+  <script src="assets/motif-player.js?v=6"></script>
 </body>
 </html>
