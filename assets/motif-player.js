@@ -48,6 +48,7 @@
     s.visible = false;
     s.mounted = false;
     s.lastSync = 0;
+    s.targetTime = null;
 
     s.isShown = function () {
       return s.unit.offsetParent !== null;
@@ -74,22 +75,36 @@
       s.phs.forEach(function (p) { p.style.left = (100 * f / (N - 1)) + '%'; });
     };
 
-    s.setAll = function (t) {
+    function clampTime(v, t) {
+      var d = v.duration;
+      if (!d || !isFinite(d)) return Math.max(t, 0);
+      return Math.min(Math.max(t, 0), Math.max(0, d - 0.001));
+    }
+
+    s.setAll = function (t, force) {
       s.mount();
+      s.targetTime = t;
       s.vids.forEach(function (v) {
-        if (v.readyState < 1) return;
-        var d = v.duration || 1e9;
-        var tt = Math.min(Math.max(t, 0), d - 0.001);
-        if (!v.seeking && Math.abs(v.currentTime - tt) > 0.03) {
+        if (v.readyState < 1) {
+          v._pendingSeek = t;
+          return;
+        }
+        var tt = clampTime(v, t);
+        if (!force && v.seeking) {
+          v._pendingSeek = tt;
+          return;
+        }
+        v._pendingSeek = null;
+        if (force || Math.abs(v.currentTime - tt) > 0.02) {
           try { v.currentTime = tt; } catch (e) {}
         }
       });
     };
 
-    s.seek = function (f) {
+    s.seek = function (f, force) {
       var N = s.N;
       f = ((f % N) + N) % N;
-      s.setAll((f + 0.5) / s.FPS);
+      s.setAll((f + 0.5) / s.FPS, !!force);
       s.readout(f);
     };
 
@@ -102,11 +117,18 @@
     s.playAll = function () {
       if (!s.isShown()) { s.pauseAll(); return; }
       s.mount();
+      var mt = s.targetTime != null
+        ? s.targetTime
+        : (s.master.readyState >= 1 ? s.master.currentTime : 0);
+      s.targetTime = null;
       s.playing = true;
-      var mt = s.master.readyState >= 1 ? s.master.currentTime : 0;
       s.vids.forEach(function (v) {
-        if (v.readyState >= 2 && !v.seeking && Math.abs(v.currentTime - mt) > 0.15) {
-          try { v.currentTime = mt; } catch (e) {}
+        v._pendingSeek = null;
+        if (v.readyState >= 1) {
+          var tt = clampTime(v, mt);
+          if (Math.abs(v.currentTime - tt) > 0.04) {
+            try { v.currentTime = tt; } catch (e) {}
+          }
         }
         v.play().catch(function () {});
       });
@@ -121,26 +143,42 @@
       else s.pauseAll();
     };
 
-    s.vids.forEach(function (v) {
-      if (v === s.master) return;
+    function hookVideo(v) {
+      if (v._syncHooked) return;
+      v._syncHooked = true;
       v.addEventListener('loadeddata', function () {
-        if (s.master.readyState >= 1) {
-          var d = v.duration || 1e9;
-          var tt = Math.min(Math.max(s.master.currentTime, 0), d - 0.001);
-          if (Math.abs(v.currentTime - tt) > 0.08) {
-            try { v.currentTime = tt; } catch (e) {}
-          }
+        var refT = s.targetTime != null
+          ? s.targetTime
+          : (s.master.readyState >= 1 ? s.master.currentTime : 0);
+        var tt = clampTime(v, refT);
+        v._pendingSeek = null;
+        if (Math.abs(v.currentTime - tt) > 0.04) {
+          try { v.currentTime = tt; } catch (e) {}
         }
         if (s.playing) v.play().catch(function () {});
       });
-    });
+      v.addEventListener('seeked', function () {
+        if (!s.playing && v._pendingSeek != null) {
+          var tt = clampTime(v, v._pendingSeek);
+          v._pendingSeek = null;
+          if (Math.abs(v.currentTime - tt) > 0.02) {
+            try { v.currentTime = tt; } catch (e) {}
+          }
+        }
+      });
+    }
+
+    s.vids.forEach(hookVideo);
 
     if (s.pp) s.pp.onclick = function () { s.want = !s.playing; s.go(); };
     var pv = unit.querySelector('[data-role=pv]');
     var nx = unit.querySelector('[data-role=nx]');
-    if (pv) pv.onclick = function () { s.want = false; s.pauseAll(); s.seek(Math.round(s.master.currentTime * s.FPS) - 1); };
-    if (nx) nx.onclick = function () { s.want = false; s.pauseAll(); s.seek(Math.round(s.master.currentTime * s.FPS) + 1); };
-    if (s.scrub) s.scrub.oninput = function () { s.want = false; s.pauseAll(); s.seek(+s.scrub.value); };
+    if (pv) pv.onclick = function () { s.want = false; s.pauseAll(); s.seek(Math.round((s.targetTime != null ? s.targetTime : s.master.currentTime) * s.FPS) - 1, true); };
+    if (nx) nx.onclick = function () { s.want = false; s.pauseAll(); s.seek(Math.round((s.targetTime != null ? s.targetTime : s.master.currentTime) * s.FPS) + 1, true); };
+    if (s.scrub) {
+      s.scrub.oninput = function () { s.want = false; s.pauseAll(); s.seek(+s.scrub.value, false); };
+      s.scrub.onchange = function () { s.want = false; s.pauseAll(); s.seek(+s.scrub.value, true); };
+    }
 
     s.setBoxes = function (b) {
       if (!s.bx) return;
@@ -159,6 +197,7 @@
           alt.setAttribute('data-role', 'v');
           cur.setAttribute('data-role', 'valt');
           cur.pause();
+          hookVideo(alt);
           s.vids = [].slice.call(s.unit.querySelectorAll('video[data-role=v]'));
           s.master = s.vids[0];
           if (pl) alt.play().catch(function () {});
@@ -178,15 +217,14 @@
       if (s.master.readyState < 2) return;
       var m = s.master.currentTime;
       s.readout(m * s.FPS);
-      if (now - s.lastSync < 350) return;
+      if (now - s.lastSync < 250) return;
       s.lastSync = now;
       s.vids.forEach(function (v) {
         if (v === s.master) return;
         if (v.readyState < 2 || v.seeking) return;
         if (v.paused) { v.play().catch(function () {}); }
-        var d = v.duration || 1e9;
-        var tt = Math.min(m, d - 0.001);
-        if (Math.abs(v.currentTime - tt) > 0.22) {
+        var tt = clampTime(v, m);
+        if (Math.abs(v.currentTime - tt) > 0.12) {
           try { v.currentTime = tt; } catch (e) {}
         }
       });
@@ -344,7 +382,7 @@
         var n = d.b.length ? d.b[0].length : 1;
         var v = c._v;
         if (!v || v.readyState < 1) return;
-        var t = v._mt != null ? v._mt : (v.seeking ? null : v.currentTime);
+        var t = (!v.paused && v._mt != null) ? v._mt : (v.seeking ? null : v.currentTime);
         if (t == null) return;
         var f = Math.max(0, Math.min(n - 1, Math.floor(t * FPS + 0.05)));
         var dpr = window.devicePixelRatio || 1;
