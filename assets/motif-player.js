@@ -509,4 +509,40 @@
 
     targets.forEach(function (t) { spy.observe(t); });
   })();
+
+  /* --- 9. Floating Podcast Mini-Player --- */
+  (function () {
+    var toggleBtn = document.getElementById('podcast-toggle');
+    var bar = document.getElementById('podcast-bar');
+    var audio = document.getElementById('podcast-audio');
+    var closeBtn = document.getElementById('podcast-close');
+    if (!toggleBtn || !bar || !audio) return;
+
+    function openPlayer() {
+      var ds = audio.getAttribute('data-src');
+      if (ds && !audio.getAttribute('src')) {
+        audio.setAttribute('src', ds);
+        audio.load();
+      }
+      bar.classList.add('on');
+      bar.setAttribute('aria-hidden', 'false');
+      toggleBtn.classList.add('active-pill');
+      toggleBtn.setAttribute('aria-expanded', 'true');
+      audio.play().catch(function () {});
+    }
+
+    function closePlayer() {
+      audio.pause();
+      bar.classList.remove('on');
+      bar.setAttribute('aria-hidden', 'true');
+      toggleBtn.classList.remove('active-pill');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    toggleBtn.addEventListener('click', function () {
+      if (bar.classList.contains('on')) closePlayer();
+      else openPlayer();
+    });
+    if (closeBtn) closeBtn.addEventListener('click', closePlayer);
+  })();
 })();

@@ -981,39 +981,44 @@ h3.sub-title {
 }
 
 /* --------------------------------------------------------------------------
-   Quantitative Booktabs Tables
+   Quantitative Booktabs Tables & Spatial Misalignment Plots
    -------------------------------------------------------------------------- */
 .table-wrap {
   overflow-x: auto;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  padding: 18px 20px;
+  padding: 20px 22px 18px;
   box-shadow: var(--shadow-card);
 }
 
 table.booktabs {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 13.5px;
   font-variant-numeric: tabular-nums;
+}
+
+table.booktabs.wide {
+  font-size: 12px;
 }
 
 table.booktabs thead tr.top-group th {
   border-top: 2px solid var(--ink);
   border-bottom: 1px solid var(--line);
-  padding: 8px 6px 5px;
+  padding: 9px 6px 6px;
   font-family: var(--mono);
   font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--ink);
   text-align: center;
 }
 
 table.booktabs thead tr.mid-group th {
   border-bottom: 1px solid var(--line);
-  padding: 6px 6px 5px;
+  padding: 7px 6px 5px;
   font-family: var(--sans);
   font-size: 12.5px;
   font-weight: 600;
@@ -1023,43 +1028,143 @@ table.booktabs thead tr.mid-group th {
 
 table.booktabs thead tr.sub-row th {
   border-bottom: 1.5px solid var(--ink);
-  padding: 6px 6px 8px;
+  padding: 8px 6px;
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 500;
   color: var(--muted);
-  text-align: right;
+  text-align: center;
   white-space: nowrap;
+}
+
+table.booktabs.wide thead tr.sub-row th {
+  padding: 7px 3px;
+  font-size: 9.8px;
 }
 
 table.booktabs thead tr.sub-row th.left { text-align: left; }
 
 table.booktabs tbody td {
-  padding: 7px 6px;
+  padding: 9px 6px;
   border-bottom: 1px solid rgba(25, 36, 40, 0.07);
-  text-align: right;
+  text-align: center;
   color: var(--ink-soft);
   white-space: nowrap;
 }
 
-table.booktabs tbody td.left { text-align: left; color: var(--ink); }
-table.booktabs tbody td.method-col { text-align: left; font-weight: 500; color: var(--ink); }
+table.booktabs.wide tbody td {
+  padding: 8px 3px;
+}
+
+table.booktabs .grp-sep {
+  padding-left: 14px;
+}
+
+table.booktabs.wide .grp-sep {
+  padding-left: 11px;
+}
+
+table.booktabs tbody td.left { text-align: left; color: var(--ink-soft); padding-right: 10px; }
+table.booktabs tbody td.method-col { text-align: left; font-weight: 500; color: var(--ink); padding-left: 10px; padding-right: 10px; }
+table.booktabs thead th.left:first-child { padding-left: 10px; }
 table.booktabs tbody tr:last-child td { border-bottom: 2px solid var(--ink); }
 table.booktabs tbody tr.row-sep { background: var(--tbl-sep); }
 table.booktabs tbody tr.row-comb { background: var(--tbl-comb); }
 table.booktabs tbody tr.ours-row td { color: var(--ink); }
-table.booktabs tbody tr.ours-row td.method-col { font-weight: 700; }
+table.booktabs tbody tr.ours-row td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+table.booktabs tbody tr.ours-row td.method-col { font-weight: 700; color: var(--accent-ink); }
 table.booktabs .best { font-weight: 700; color: var(--ink); }
 table.booktabs .second { text-decoration: underline; text-underline-offset: 2px; }
 
-.table-caption {
-  margin-top: 12px;
-  font-size: 13.5px;
+/* Multi-Subject Scaling table refinements */
+table.booktabs.scaling thead tr.sub-row th {
+  text-align: center;
+  padding: 8px 14px;
+  font-size: 12px;
+  color: var(--ink);
+}
+table.booktabs.scaling thead tr.sub-row th.left {
+  text-align: left;
   color: var(--muted);
-  line-height: 1.55;
+}
+table.booktabs.scaling tbody td {
+  text-align: center;
+  padding: 13px 14px;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+table.booktabs.scaling tbody td.method-col {
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+table.booktabs.scaling .val {
+  font-weight: 600;
+  color: var(--ink);
+}
+table.booktabs.scaling .delta {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--paper-alt);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  vertical-align: 1px;
+}
+
+.table-caption {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13.8px;
+  color: var(--ink-soft);
+  line-height: 1.58;
 }
 .table-caption strong { color: var(--ink); }
 .swatch { display: inline-block; width: 11px; height: 11px; border-radius: 2px; vertical-align: -1px; margin-right: 4px; border: 1px solid rgba(0,0,0,0.12); }
+
+/* Spatial Misalignment Figure 4 (a, b) */
+.misalign-legend {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+.misalign-legend img {
+  width: min(440px, 100%);
+  cursor: default;
+}
+.misalign-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 600px;
+  margin: 0 auto;
+  align-items: end;
+}
+.misalign-panel {
+  text-align: center;
+}
+.misalign-panel img {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  cursor: zoom-in;
+}
+.misalign-subcap {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 680px) {
+  .misalign-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
 
 /* --------------------------------------------------------------------------
    BibTeX & Footer
@@ -1143,3 +1248,126 @@ table.booktabs .second { text-decoration: underline; text-underline-offset: 2px;
   display: flex; align-items: center; justify-content: center;
 }
 #lb .x:hover { background: rgba(255, 255, 255, 0.22); }
+
+/* --------------------------------------------------------------------------
+   Floating Podcast Mini-Player
+   -------------------------------------------------------------------------- */
+.btn-editorial.active-pill {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-editorial.active-pill:hover {
+  background: var(--accent-ink);
+  border-color: var(--accent-ink);
+  color: #fff;
+}
+
+#podcast-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%) translateY(16px);
+  width: min(740px, calc(100vw - 28px));
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px 11px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: 0 12px 36px rgba(25, 36, 40, 0.16), 0 2px 6px rgba(25, 36, 40, 0.06);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+#podcast-bar.on {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+#podcast-bar .pod-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+#podcast-bar .pod-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+#podcast-bar .pod-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+#podcast-bar .pod-title {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+#podcast-bar .pod-sub {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+#podcast-bar audio {
+  flex: 1 1 auto;
+  min-width: 180px;
+  height: 36px;
+}
+
+#podcast-bar .pod-close {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font-size: 18px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+#podcast-bar .pod-close:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@media (max-width: 640px) {
+  #podcast-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+  #podcast-bar .pod-meta {
+    flex: 1 1 auto;
+  }
+  #podcast-bar audio {
+    order: 3;
+    width: 100%;
+  }
+}
