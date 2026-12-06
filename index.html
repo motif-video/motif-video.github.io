@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=14">
+  <link rel="stylesheet" href="assets/style.css?v=15">
 </head>
 <body>
 
@@ -59,7 +59,13 @@
       </div>
 
       <figure id="teaser" class="teaser-frame">
-        <video src="media/0001.mp4" controls autoplay muted loop playsinline preload="metadata"></video>
+        <div class="teaser-video-wrap">
+          <video id="teaser-video" src="media/0001.mp4?v=2" controls autoplay muted loop playsinline preload="metadata"></video>
+          <button type="button" id="teaser-unmute" class="unmute-pill" aria-label="Unmute teaser narration">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            Unmute narration
+          </button>
+        </div>
         <figcaption class="teaser-caption">
           <strong>MoTIF</strong> factorizes each subject into three independently specified controls: <em>who</em> it is (identity), <em>where</em> it moves (trajectory), and <em>how</em> it moves (motion) to enable spatially unaligned motion control, flexible temporal composition of videos, pose keyframes, and uncontrolled intervals, and independent multi-subject generation.
         </figcaption>
@@ -670,6 +676,6 @@
     <button type="button" id="podcast-close" class="pod-close" aria-label="Close podcast player" title="Close">&times;</button>
   </div>
 
-  <script src="assets/motif-player.js?v=8"></script>
+  <script src="assets/motif-player.js?v=9"></script>
 </body>
 </html>

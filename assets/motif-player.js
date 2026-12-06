@@ -545,4 +545,25 @@
     });
     if (closeBtn) closeBtn.addEventListener('click', closePlayer);
   })();
+
+  /* --- 10. Teaser Unmute Narration Pill --- */
+  (function () {
+    var vid = document.getElementById('teaser-video');
+    var btn = document.getElementById('teaser-unmute');
+    if (!vid || !btn) return;
+
+    function sync() {
+      btn.classList.toggle('hidden', !vid.muted && vid.volume > 0);
+    }
+
+    btn.addEventListener('click', function () {
+      vid.muted = false;
+      if (vid.volume === 0) vid.volume = 1;
+      vid.play().catch(function () {});
+      sync();
+    });
+
+    vid.addEventListener('volumechange', sync);
+    sync();
+  })();
 })();
