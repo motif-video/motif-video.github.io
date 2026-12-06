@@ -50,6 +50,7 @@
     s.mounted = false;
     s.lastSync = 0;
     s.targetTime = null;
+    s.playTimer = null;
 
     s.isShown = function () {
       return s.unit.offsetParent !== null;
@@ -110,6 +111,7 @@
     };
 
     s.pauseAll = function () {
+      if (s.playTimer) { clearTimeout(s.playTimer); s.playTimer = null; }
       s.playing = false;
       s.vids.forEach(function (v) {
         v.playbackRate = 1;
@@ -118,9 +120,9 @@
       if (s.pp) { s.pp.innerHTML = '&#9654;'; s.pp.classList.add('paused'); }
     };
 
-    s.playAll = function () {
-      if (!s.isShown() || document.hidden) { s.pauseAll(); return; }
-      s.mount();
+    s.startNow = function () {
+      if (s.playTimer) { clearTimeout(s.playTimer); s.playTimer = null; }
+      if (!s.isShown() || document.hidden || !s.want || !s.active) { s.pauseAll(); return; }
       var mt = s.targetTime != null
         ? s.targetTime
         : (s.master.readyState >= 1 ? s.master.currentTime : 0);
@@ -140,6 +142,24 @@
       if (s.pp) { s.pp.innerHTML = '&#9208;'; s.pp.classList.remove('paused'); }
     };
 
+    s.playAll = function () {
+      if (!s.isShown() || document.hidden) { s.pauseAll(); return; }
+      s.mount();
+      if (s.playing) return;
+      var allReady = s.vids.every(function (v) { return v.readyState >= 3; });
+      if (allReady) {
+        s.startNow();
+        return;
+      }
+      if (s.pp) { s.pp.innerHTML = '&#9208;'; s.pp.classList.remove('paused'); }
+      if (!s.playTimer) {
+        s.playTimer = setTimeout(function () {
+          s.playTimer = null;
+          s.startNow();
+        }, 1200);
+      }
+    };
+
     s.go = function () {
       if (!s.isShown()) { s.unmount(); return; }
       if (s.near) s.mount();
@@ -151,7 +171,16 @@
     function hookVideo(v) {
       if (v._syncHooked) return;
       v._syncHooked = true;
+      v.addEventListener('canplay', function () {
+        if (s.playTimer && s.vids.every(function (x) { return x.readyState >= 3; })) {
+          s.startNow();
+        }
+      });
       v.addEventListener('loadeddata', function () {
+        if (s.playTimer && s.vids.every(function (x) { return x.readyState >= 3; })) {
+          s.startNow();
+          return;
+        }
         var refT = s.targetTime != null
           ? s.targetTime
           : (s.master.readyState >= 1 ? s.master.currentTime : 0);
@@ -276,7 +305,7 @@
       }
       var r = u.unit.getBoundingClientRect();
       u.visible = r.bottom > 40 && r.top < H - 40;
-      u.near = r.bottom > -450 && r.top < H + 450;
+      u.near = r.bottom > -1600 && r.top < H + 1600;
       if (u.visible && u.want) {
         var cy = (Math.max(r.top, 0) + Math.min(r.bottom, H)) * 0.5;
         var d = Math.abs(cy - mid);
@@ -309,7 +338,7 @@
   }
 
   var ioVis = new IntersectionObserver(scheduleRefresh, { rootMargin: '80px 0px' });
-  var ioNear = new IntersectionObserver(scheduleRefresh, { rootMargin: '450px 0px' });
+  var ioNear = new IntersectionObserver(scheduleRefresh, { rootMargin: '1600px 0px' });
 
   units.forEach(function (u) {
     u.readout(0);
@@ -428,7 +457,7 @@
         var t = (!v.paused && v._mt != null) ? v._mt : (v.seeking ? null : v.currentTime);
         if (t == null) return;
         var f = Math.max(0, Math.min(n - 1, Math.floor(t * FPS + 0.05)));
-        var dpr = window.devicePixelRatio || 1;
+        var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         var w = Math.round(r.width * dpr);
         var h = Math.round(r.height * dpr);
         if (w !== c._w || h !== c._h) { c.width = w; c.height = h; c._w = w; c._h = h; c._f = -2; }
@@ -527,7 +556,7 @@
         var uVids = u ? [].slice.call(u.querySelectorAll('video[data-role=v]')) : [];
         src = uVids.filter(function (x) { return !x.paused; });
         var v = document.createElement('video');
-        v.src = el.currentSrc || el.src || el.getAttribute('data-src');
+        v.src = el.getAttribute('data-full-src') || el.currentSrc || el.src || el.getAttribute('data-src');
         v.muted = true; v.loop = true; v.playsInline = true; v.controls = true;
         var w = document.createElement('div');
         w.className = 'bxw';
