@@ -300,8 +300,8 @@ h3.sub-title {
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-  margin-top: 24px;
-  margin-bottom: 0;
+  margin-top: 0;
+  margin-bottom: 24px;
 }
 
 .btn-editorial {
